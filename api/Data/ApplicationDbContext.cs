@@ -15,6 +15,7 @@ namespace api.Data
         public DbSet<Quiz> Quizzes { get; set; }
         public DbSet<Question> Questions { get; set; }
         public DbSet<AnswerOption> AnswerOptions { get; set; }
+        public DbSet<MemoryPair> MemoryPairs { get; set; }
         public DbSet<QuizAttempt> QuizAttempts { get; set; }
         public DbSet<PointAward> PointAwards { get; set; }
         public DbSet<UserAnswer> UserAnswers { get; set; }

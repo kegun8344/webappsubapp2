@@ -16,6 +16,9 @@ export default function QuizCard({ quiz, isStudent, onDelete }: QuizCardProps) {
 
     const hasQuestions = quiz.questionCount > 0
 
+    /* Memory cards are practice: no score ring and no attempts, and the card says "Memory cards" */
+    const isMemory = quiz.type === 'Memory'
+
     /* Teachers and admins never get "Start over" or the review button (the API sends 0 for them) */
     const mistakeCount = isStudent ? quiz.mistakeCount : 0
     const startText = mistakeCount > 0 ? 'Start over' : isStudent ? 'Start quiz' : 'Try it'
@@ -88,7 +91,7 @@ export default function QuizCard({ quiz, isStudent, onDelete }: QuizCardProps) {
                         <span>{quiz.difficulty}</span>
                         <span aria-hidden="true"> · </span>
                         {hasQuestions ? (
-                            <span>{quiz.questionCount} {quiz.questionCount === 1 ? 'question' : 'questions'}</span>
+                            <span>{isMemory ? 'Memory cards' : `${quiz.questionCount} ${quiz.questionCount === 1 ? 'question' : 'questions'}`}</span>
                         ) : (
                             <span className="fst-italic">No questions yet</span>
                         )}
@@ -168,7 +171,7 @@ export default function QuizCard({ quiz, isStudent, onDelete }: QuizCardProps) {
                         </div>
 
                         {/* Teachers and admins: how students do on this quiz, where students see their ring */}
-                        {!isStudent && quiz.attempts !== null && (
+                        {!isStudent && !isMemory && quiz.attempts !== null && (
                             <span className="small text-secondary text-end">
                                 {quiz.attempts === 0
                                     ? 'No attempts yet'
@@ -179,7 +182,7 @@ export default function QuizCard({ quiz, isStudent, onDelete }: QuizCardProps) {
                         {/* Best score: grey ring, green with a check mark at 100 %. Students only. */}
                         {isStudent &&
                             hasQuestions &&
-                            (quiz.bestScore !== null ? (
+                            !isMemory && (quiz.bestScore !== null ? (
                                 <div
                                     className={`score-ring${quiz.bestScore >= 100 ? ' is-aced' : ''}`}
                                     style={ringStyle}

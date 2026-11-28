@@ -22,5 +22,9 @@ namespace api.DTOs
 
         [Range(1, int.MaxValue, ErrorMessage = "Choose a module.")]
         public int ModuleId { get; set; }
+
+        /* "Quiz" or "Memory". Only used when the quiz is created, it cannot be changed later. */
+        [RegularExpression("^(Quiz|Memory)$", ErrorMessage = "The type must be Quiz or Memory.")]
+        public string Type { get; set; } = "Quiz";
     }
 }

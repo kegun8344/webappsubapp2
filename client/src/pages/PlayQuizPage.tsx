@@ -4,6 +4,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import QuizQuestionsForm from '../components/QuizQuestionsForm'
+import MemoryBoard from '../components/MemoryBoard'
 import QuizResultCard from '../components/QuizResultCard'
 import { ApiError } from '../services/apiClient'
 import { getQuizForPlay, submitAttempt } from '../services/playService'
@@ -80,6 +81,25 @@ export default function PlayQuizPage() {
     }
 
     const quiz = loaded.quiz
+
+    /* Memory cards: only the board. Nothing is submitted, so the way back is a plain link (same as Subapp 1). */
+    const memoryQuestion = quiz.questions.find((question) => question.type === 'Memory')
+
+    if (memoryQuestion) {
+        return (
+            <div className="page-narrow">
+                <Link to="/quizzes" className="btn btn-outline-secondary d-inline-flex align-items-center gap-2 mb-3">
+                    <i className="bi bi-arrow-left" aria-hidden="true"></i>
+                    Return to quizzes
+                </Link>
+
+                <h1 className="landing-title mb-2">{quiz.title}</h1>
+                <p className="lead text-secondary mb-4">{memoryQuestion.text}</p>
+
+                <MemoryBoard cards={memoryQuestion.cards} />
+            </div>
+        )
+    }
 
     if (result) {
         return (

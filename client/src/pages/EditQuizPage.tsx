@@ -6,6 +6,7 @@ import LoadingSpinner from '../components/LoadingSpinner'
 import QuizDetailsForm from '../components/QuizDetailsForm'
 import SuccessToast from '../components/SuccessToast'
 import TagEditor from '../components/TagEditor'
+import MemoryCardsSection from '../components/MemoryCardsSection'
 import { useAuth } from '../hooks/useAuth'
 import { ApiError } from '../services/apiClient'
 import { deleteQuestion } from '../services/questionService'
@@ -266,7 +267,10 @@ export default function EditQuizPage() {
                     </section>
                 )}
 
-                <section className="mt-5" aria-labelledby="questions-heading">
+                {/* Memory cards have pairs instead of questions */}
+                {quiz.type === 'Memory' && <MemoryCardsSection quiz={quiz} />}
+
+                <section className="mt-5" aria-labelledby="questions-heading" hidden={quiz.type === 'Memory'}>
                     <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <h2 id="questions-heading" className="h4 fw-bold mb-0">Questions ({quiz.questions.length})</h2>
                         <Link id="add-question" className="btn btn-primary d-inline-flex align-items-center gap-2" to={`/quizzes/${quiz.id}/questions/new`}>

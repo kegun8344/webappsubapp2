@@ -23,6 +23,9 @@ namespace api.DAL
         /* Replaces all answer options of a tracked question with newOptions and saves */
         Task<bool> ReplaceAnswersAsync(Question question, IEnumerable<AnswerOption> newOptions);
 
+        /* Replaces all memory pairs of a tracked question with newPairs and saves */
+        Task<bool> ReplacePairsAsync(Question question, IEnumerable<MemoryPair> newPairs);
+
         /* Deletes the question. Its answer options are deleted by cascade. */
         Task<bool> DeleteAsync(Question question);
     }

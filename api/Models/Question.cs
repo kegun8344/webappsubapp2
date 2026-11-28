@@ -21,5 +21,11 @@ namespace api.Models
 
         // One-to-many: answer options belonging to this question
         public List<AnswerOption> AnswerOptions { get; set; } = new();
+
+        // Multiple choice or memory. Decides which of the lists is used.
+        public QuestionType Type { get; set; } = QuestionType.MultipleChoice;
+
+        // One-to-many: term/description pairs, only used by memory questions
+        public List<MemoryPair> MemoryPairs { get; set; } = new();
     }
 }

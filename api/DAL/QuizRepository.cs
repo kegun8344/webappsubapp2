@@ -102,6 +102,8 @@ namespace api.DAL
                     .Include(q => q.Tags)
                     .Include(q => q.Questions.OrderBy(question => question.Id))
                         .ThenInclude(question => question.AnswerOptions)
+                    .Include(q => q.Questions.OrderBy(question => question.Id))
+                        .ThenInclude(question => question.MemoryPairs)
                     .FirstOrDefaultAsync(q => q.Id == id);
             }
             catch (Exception e)
@@ -119,6 +121,8 @@ namespace api.DAL
                     .AsNoTracking()
                     .Include(q => q.Questions)
                         .ThenInclude(q => q.AnswerOptions)
+                    .Include(q => q.Questions)
+                        .ThenInclude(q => q.MemoryPairs)
                     .FirstOrDefaultAsync(q => q.Id == id);
             }
             catch (Exception e)

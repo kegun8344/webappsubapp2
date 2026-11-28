@@ -23,6 +23,9 @@ namespace api.DTOs
         /* True for teacher quizzes, which give points */
         public bool AwardsPoints { get; set; }
 
+        /* "Quiz" or "Memory" */
+        public string Type { get; set; } = "Quiz";
+
         public int QuestionCount { get; set; }
 
         /* True if the signed-in user made the quiz */
@@ -60,6 +63,7 @@ namespace api.DTOs
                 ModuleName = quiz.Module?.Name ?? string.Empty,
                 IsPublic = quiz.IsPublic,
                 AwardsPoints = quiz.AwardsPoints,
+                Type = quiz.Type.ToString(),
                 QuestionCount = quiz.Questions.Count,
                 IsMine = userId != null && quiz.CreatedByUserId == userId,
                 CreatedByName = quiz.CreatedBy == null ? null : DisplayNames.FromEmail(quiz.CreatedBy.Email),

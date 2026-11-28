@@ -23,6 +23,7 @@ import DeleteUserPage from './pages/DeleteUserPage'
 import MoveQuizPage from './pages/MoveQuizPage'
 import QuizAnalysisPage from './pages/QuizAnalysisPage'
 import MyTagsPage from './pages/MyTagsPage'
+import MemoryFormPage from './pages/MemoryFormPage'
 import ReviewPage from './pages/ReviewPage'
 
 /* All pages and their addresses. New pages are added inside the Layout route. */
@@ -45,6 +46,7 @@ export default function App() {
                         <Route path="/review" element={<RequireAuth><ReviewPage /></RequireAuth>} />
                         <Route path="/quizzes/new" element={<RequireAuth><CreateQuizPage /></RequireAuth>} />
                         <Route path="/quizzes/:id/edit" element={<RequireAuth><EditQuizPage /></RequireAuth>} />
+                        <Route path="/quizzes/:quizId/memory" element={<RequireAuth><MemoryFormPage /></RequireAuth>} />
                         <Route path="/quizzes/:quizId/questions/new" element={<RequireAuth><QuestionFormPage /></RequireAuth>} />
                         <Route path="/quizzes/:quizId/questions/:questionId/edit" element={<RequireAuth><QuestionFormPage /></RequireAuth>} />
                         <Route path="/leaderboard" element={<RequireAuth><LeaderboardPage /></RequireAuth>} />

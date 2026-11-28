@@ -12,6 +12,17 @@ export interface PlayQuestion {
     /* Optional scenario or code example shown above the question */
     context: string | null
     options: PlayOption[]
+    /* "MultipleChoice" or "Memory" */
+    type: 'MultipleChoice' | 'Memory'
+    /* Memory only: the cards in random order */
+    cards: MemoryCard[]
+}
+
+/* One card on the memory board. Both cards in a pair share the same pairId. */
+export interface MemoryCard {
+    pairId: number
+    text: string
+    isTerm: boolean
 }
 
 export interface QuizPlay {

@@ -20,6 +20,9 @@ namespace api.DTOs
 
         public bool AwardsPoints { get; set; }
 
+        /* "Quiz" or "Memory" */
+        public string Type { get; set; } = "Quiz";
+
         public bool CanManage { get; set; }
 
         public List<TagDto> Tags { get; set; } = new();
@@ -39,6 +42,7 @@ namespace api.DTOs
                 ModuleId = quiz.ModuleId,
                 IsPublic = quiz.IsPublic,
                 AwardsPoints = quiz.AwardsPoints,
+                Type = quiz.Type.ToString(),
                 CanManage = canManage,
                 Tags = QuizListItemDto.VisibleTags(quiz, userId, isAdmin),
                 Questions = quiz.Questions
@@ -61,6 +65,12 @@ namespace api.DTOs
 
         public List<AnswerOptionDto> Options { get; set; } = new();
 
+        /* "MultipleChoice" or "Memory" */
+        public string Type { get; set; } = "MultipleChoice";
+
+        /* Memory only: the term/description pairs */
+        public List<MemoryPairDto> Pairs { get; set; } = new();
+
         /* The correct answers are only sent to people who may edit the quiz */
         public static QuestionDto FromQuestion(Question question, bool includeCorrectAnswers)
         {
@@ -69,6 +79,11 @@ namespace api.DTOs
                 Id = question.Id,
                 Text = question.Text,
                 Context = question.Context,
+                Type = question.Type.ToString(),
+                Pairs = question.MemoryPairs
+                    .OrderBy(pair => pair.Id)
+                    .Select(pair => new MemoryPairDto { Id = pair.Id, Term = pair.Term, Description = pair.Description })
+                    .ToList(),
                 Options = question.AnswerOptions
                     .OrderBy(option => option.Id)
                     .Select(option => new AnswerOptionDto
@@ -82,6 +97,15 @@ namespace api.DTOs
         }
     }
 
+    /* One term and description in memory cards */
+    public class MemoryPairDto
+    {
+        public int Id { get; set; }
+
+        public string Term { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+    }
     public class AnswerOptionDto
     {
         public int Id { get; set; }
