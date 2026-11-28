@@ -1,5 +1,6 @@
 import { apiRequest } from './apiClient'
-import type { CreateTagRequest, ModuleOption, MyTag, QuizDetail, QuizFilters, QuizFormRequest, QuizListItem, Tag } from '../types/quiz'
+import type { CreateTagRequest, ModuleOption, MyTag, QuizDetail, QuizFilters, QuizFormRequest, QuizListItem, QuizType, Tag } from '../types/quiz'
+
 
 /* Builds "?view=all&search=ef" from the filters, leaving out the empty ones */
 function toQueryString(filters: QuizFilters): string {
@@ -23,7 +24,8 @@ export function getQuiz(id: number): Promise<QuizDetail> {
     return apiRequest<QuizDetail>(`/api/quizzes/${id}`)
 }
 
-export function createQuiz(data: QuizFormRequest): Promise<QuizDetail> {
+/* The type is only sent when creating. "Memory" makes memory cards. */
+export function createQuiz(data: QuizFormRequest & { type?: QuizType }): Promise<QuizDetail> {
     return apiRequest<QuizDetail>('/api/quizzes', {
         method: 'POST',
         body: JSON.stringify(data),

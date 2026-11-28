@@ -1490,3 +1490,90 @@ html:not(.same-page) main > * {
 .attention-highlight:focus {
     box-shadow: 0 0 0 0.3rem rgba(var(--bs-warning-rgb), 0.6);
 }
+/* Memory board: max 4 columns, so 16 cards make a 4 x 4 board that never overflows the page */
+.memory-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+/*
+ * A memory card has two faces on top of each other, and turns around (rotateY) to show
+ * the other face like a real card. backface-visibility hides the face pointing away.
+ */
+.memory-card {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 0.85rem;
+    line-height: 1.2;
+    transform-style: preserve-3d;
+    transition: transform 0.45s ease;
+}
+
+.memory-card-back,
+.memory-card-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    border: 1px solid var(--bs-primary);
+    border-radius: 0.5rem;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow-wrap: anywhere;
+}
+
+/* Face down: blue with "?" */
+.memory-card-back {
+    background: var(--bs-primary);
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+/* Face up: the text, turned so it faces the user when the card is flipped */
+.memory-card-text {
+    background: var(--bs-body-bg);
+    color: var(--bs-body-color);
+    transform: rotateY(180deg);
+}
+
+.memory-card.is-flipped {
+    transform: rotateY(180deg);
+}
+
+/* Terms in bold, so they are easy to tell apart from descriptions */
+.memory-card.is-term .memory-card-text {
+    font-weight: 600;
+}
+
+.memory-card.is-matched .memory-card-text {
+    background: var(--bs-success-bg-subtle);
+    border-color: var(--bs-success);
+}
+
+.memory-card:focus-visible {
+    outline: 2px solid var(--bs-primary);
+    outline-offset: 2px;
+}
+
+/* Users who prefer less motion get the same result without the turn */
+@media (prefers-reduced-motion: reduce) {
+    .memory-card {
+        transition: none;
+    }
+}
+
+/* Smaller text on phones, so the 4 columns still fit */
+@media (max-width: 575.98px) {
+    .memory-card {
+        font-size: 0.7rem;
+        padding: 0.25rem;
+    }
+}

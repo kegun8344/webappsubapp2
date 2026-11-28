@@ -23,6 +23,7 @@ namespace api.DAL
                     .AsNoTracking()
                     .Include(q => q.Quiz)
                     .Include(q => q.AnswerOptions)
+                    .Include(q => q.MemoryPairs)
                     .FirstOrDefaultAsync(q => q.Id == id);
             }
             catch (Exception e)
@@ -39,6 +40,7 @@ namespace api.DAL
                 return await _db.Questions
                     .Include(q => q.Quiz)
                     .Include(q => q.AnswerOptions)
+                    .Include(q => q.MemoryPairs)
                     .FirstOrDefaultAsync(q => q.Id == id);
             }
             catch (Exception e)
@@ -98,7 +100,24 @@ namespace api.DAL
                 return false;
             }
         }
+        public async Task<bool> ReplacePairsAsync(Question question, IEnumerable<MemoryPair> newPairs)
+        {
+            try
+            {
+                /* Same idea as the answer options: the form can add, remove and reorder pairs */
+                _db.MemoryPairs.RemoveRange(question.MemoryPairs.ToList());
+                question.MemoryPairs = newPairs.ToList();
 
+                await _db.SaveChangesAsync();
+                return true;
+            }
+            catch (Exception e)
+            {
+                _logger.LogError(e, "[QuestionRepository] Could not update the memory pairs of question ID {QuestionId}.", question.Id);
+                return false;
+            }
+        }
+        
         public async Task<bool> DeleteAsync(Question question)
         {
             try

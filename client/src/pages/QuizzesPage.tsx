@@ -4,6 +4,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import ErrorAlert from '../components/ErrorAlert'
 import LoadingSpinner from '../components/LoadingSpinner'
 import QuizCard from '../components/QuizCard'
+import CreateButton from '../components/CreateButton'
 import { useAuth } from '../hooks/useAuth'
 import { ApiError } from '../services/apiClient'
 import { deleteQuiz, getModuleOptions, getQuizzes, getTags } from '../services/quizService'
@@ -203,11 +204,7 @@ export default function QuizzesPage() {
                     <h1 className="landing-title mb-2">Quizzes</h1>
                     <p className="lead text-secondary mb-4">Choose a quiz to get started.</p>
                 </div>
-
-                <Link className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2" to="/quizzes/new">
-                    <i className="bi bi-plus-lg icon-plus" aria-hidden="true"></i>
-                    Create quiz
-                </Link>
+                <CreateButton />
             </section>
 
             {/* The tabs only narrow the quizzes the API has already decided the user may see */}
@@ -379,12 +376,7 @@ interface EmptyStateProps {
 
 /* What to show when the list is empty. The text depends on why it is empty. */
 function EmptyState({ view, hasActiveFilters, onClear }: EmptyStateProps) {
-    const createButton = (
-        <Link className="btn btn-primary d-inline-flex align-items-center justify-content-center gap-2" to="/quizzes/new">
-            <i className="bi bi-plus-lg icon-plus" aria-hidden="true"></i>
-            Create quiz
-        </Link>
-    )
+    const createButton = <CreateButton />
 
     return (
         <div className="mx-auto text-center py-5 filter-results" style={{ maxWidth: 520 }}>

@@ -26,6 +26,15 @@ namespace api.DTOs
                         QuestionId = question.Id,
                         Text = question.Text,
                         Context = question.Context,
+                        Type = question.Type.ToString(),
+                        Cards = question.MemoryPairs
+                            .SelectMany(pair => new[]
+                            {
+                                new MemoryCardDto { PairId = pair.Id, Text = pair.Term, IsTerm = true },
+                                new MemoryCardDto { PairId = pair.Id, Text = pair.Description, IsTerm = false }
+                            })
+                            .OrderBy(_ => Random.Shared.Next())
+                            .ToList(),
                         Options = question.AnswerOptions
                             .OrderBy(option => option.Id)
                             .Select(option => new PlayOptionDto { Id = option.Id, Text = option.Text })
@@ -46,8 +55,23 @@ namespace api.DTOs
         public string? Context { get; set; }
 
         public List<PlayOptionDto> Options { get; set; } = new();
+        
+        /* "MultipleChoice" or "Memory" */
+        public string Type { get; set; } = "MultipleChoice";
+
+        /* Memory only: the cards in random order, face down on the board */
+        public List<MemoryCardDto> Cards { get; set; } = new();
     }
 
+    /* One card on the memory board. Both cards in a pair share the same PairId. */
+    public class MemoryCardDto
+    {
+        public int PairId { get; set; }
+
+        public string Text { get; set; } = string.Empty;
+
+        public bool IsTerm { get; set; }
+    }
     public class PlayOptionDto
     {
         public int Id { get; set; }

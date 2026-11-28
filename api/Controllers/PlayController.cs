@@ -98,6 +98,12 @@ namespace api.Controllers
                 return NotFound();
             }
 
+            /* Memory cards are practice only: nothing is graded or saved */
+            if (quiz.Type == QuizType.Memory)
+            {
+                return BadRequest();
+            }
+
             if (quiz.Questions.Count == 0)
             {
                 logger.LogWarning("Quiz ID {QuizId} was submitted but has no questions.", quizId);

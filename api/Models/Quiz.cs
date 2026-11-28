@@ -54,6 +54,8 @@ namespace api.Models
          */
         public bool AwardsPoints { get; set; }
 
+        // Normal quiz or memory cards. Memory cards are for practice and never give points.
+        public QuizType Type { get; set; } = QuizType.Quiz;
 
         // One-to-many: all questions belonging to this quiz.
         public List<Question> Questions { get; set; } = new();

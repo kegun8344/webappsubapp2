@@ -251,6 +251,32 @@ namespace api.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("api.Models.MemoryPair", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.ToTable("MemoryPairs");
+                });
+
             modelBuilder.Entity("api.Models.Module", b =>
                 {
                     b.Property<int>("Id")
@@ -336,6 +362,9 @@ namespace api.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
 
                     b.HasIndex("QuizId");
@@ -374,6 +403,9 @@ namespace api.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
@@ -599,6 +631,17 @@ namespace api.Migrations
                     b.Navigation("Question");
                 });
 
+            modelBuilder.Entity("api.Models.MemoryPair", b =>
+                {
+                    b.HasOne("api.Models.Question", "Question")
+                        .WithMany("MemoryPairs")
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("api.Models.PointAward", b =>
                 {
                     b.HasOne("api.Models.Quiz", "Quiz")
@@ -737,6 +780,8 @@ namespace api.Migrations
             modelBuilder.Entity("api.Models.Question", b =>
                 {
                     b.Navigation("AnswerOptions");
+
+                    b.Navigation("MemoryPairs");
                 });
 
             modelBuilder.Entity("api.Models.Quiz", b =>

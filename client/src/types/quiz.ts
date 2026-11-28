@@ -26,6 +26,22 @@ export const tagColors: { value: string; label: string }[] = [
     { value: 'dark', label: 'Black' },
 ]
 
+/* A normal quiz or memory cards (QuizType in the API) */
+export type QuizType = 'Quiz' | 'Memory'
+
+/* One term and description in memory cards */
+export interface MemoryPair {
+    id: number
+    term: string
+    description: string
+}
+
+/* The body when adding or changing memory cards (MemoryFormDto) */
+export interface MemoryFormRequest {
+    text: string
+    pairs: { term: string; description: string }[]
+}
+
 /* One card on the quiz list (QuizListItemDto) */
 export interface QuizListItem {
     id: number
@@ -36,6 +52,7 @@ export interface QuizListItem {
     moduleName: string
     isPublic: boolean
     awardsPoints: boolean
+    type: QuizType
     questionCount: number
     isMine: boolean
     /* The part of the creator's email before @, null if the account was deleted */
@@ -80,6 +97,10 @@ export interface Question {
     /* Optional scenario or code example shown above the question */
     context: string | null
     options: AnswerOption[]
+    /* "MultipleChoice" or "Memory" */
+    type: 'MultipleChoice' | 'Memory'
+    /* Memory only: the term/description pairs */
+    pairs: MemoryPair[]
 }
 
 /* One quiz with its questions, for the edit page (QuizDetailDto) */
@@ -91,6 +112,7 @@ export interface QuizDetail {
     moduleId: number
     isPublic: boolean
     awardsPoints: boolean
+    type: QuizType
     canManage: boolean
     tags: Tag[]
     questions: Question[]

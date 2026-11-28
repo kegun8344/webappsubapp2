@@ -209,6 +209,9 @@ namespace api.Controllers
 
             var isOfficial = QuizRules.IsOfficialAuthor(User.IsInRole("Teacher"), User.IsInRole("Admin"));
 
+            /* Memory cards are practice: they never give points, so they also stay private (same as Subapp 1) */
+            var type = dto.Type == "Memory" ? QuizType.Memory : QuizType.Quiz;
+
             /*
              * Owner, visibility and points come from the server. A student's quiz is private
              * practice, a teacher's quiz gives points. All new quizzes start as private drafts,
@@ -221,7 +224,8 @@ namespace api.Controllers
                 Difficulty = dto.Difficulty,
                 ModuleId = dto.ModuleId,
                 CreatedByUserId = userId,
-                AwardsPoints = isOfficial,
+                Type = type,
+                AwardsPoints = isOfficial && type == QuizType.Quiz,
                 IsPublic = false
             };
 
