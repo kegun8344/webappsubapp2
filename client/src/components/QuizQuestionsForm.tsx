@@ -43,7 +43,8 @@ export default function QuizQuestionsForm({
     /* Focus moves to the new question or the overview, so keyboard and screen reader users follow along */
     const stepHeading = useRef<HTMLHeadingElement>(null)
     const overviewHeading = useRef<HTMLHeadingElement>(null)
-    const moveFocus = useRef(false)
+    /* True at start, so question 1 gets focus and is read out when the quiz opens */
+    const moveFocus = useRef(true)
 
     useEffect(() => {
         if (!moveFocus.current) return
@@ -79,17 +80,33 @@ export default function QuizQuestionsForm({
     function questionCard(question: PlayQuestion, index: number) {
         return (
             /* role="group" with the question as its name, so screen readers read the question with the options */
-            <div key={question.questionId} className="card mb-4" role="group" aria-labelledby={`question-${question.questionId}-title`}>
+            /* The context (if any) and the question name the group, so screen readers read both, in that order */
+            <div
+                key={question.questionId}
+                className="card mb-4"
+                role="group"
+                aria-labelledby={question.context
+                    ? `question-${question.questionId}-context question-${question.questionId}-title`
+                    : `question-${question.questionId}-title`}
+            >
                 <div className="card-body">
                     {/* pre-wrap keeps the line breaks and indentation of code examples */}
                     {question.context && (
-                        <p className="text-secondary mb-3" style={{ whiteSpace: 'pre-wrap' }}>
+                        <p id={`question-${question.questionId}-context`} className="text-secondary mb-3" style={{ whiteSpace: 'pre-wrap' }}>
                             {question.context}
                         </p>
                     )}
 
                     {/* An h2 styled as h5 keeps the heading order right. tabIndex lets the focus move here. */}
-                    <h2 id={`question-${question.questionId}-title`} ref={stepped ? stepHeading : undefined} className="h5" tabIndex={-1}>
+                    <h2
+                        id={`question-${question.questionId}-title`}
+                        ref={stepped ? stepHeading : undefined}
+                        className="h5"
+                        tabIndex={-1}
+                        aria-labelledby={question.context
+                            ? `question-${question.questionId}-context question-${question.questionId}-title`
+                            : undefined}
+                    >
                         {index + 1}. {question.text}
                     </h2>
 
