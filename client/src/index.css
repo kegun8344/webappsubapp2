@@ -1577,3 +1577,23 @@ html:not(.same-page) main > * {
         padding: 0.25rem;
     }
 }
+
+/*
+ * Reduce motion, chosen on the Settings page (SettingsProvider sets data-motion on <html>).
+ * The @media (prefers-reduced-motion) rules above follow the device setting.
+ * Animations still run, but finish at once, so everything ends up in its final state. Same as Subapp 1.
+ */
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}
+
+/* The shine that moves across gold and diamond badges is hidden completely */
+[data-motion="reduce"] .achievement-gold .achievement-icon::after,
+[data-motion="reduce"] .achievement-diamond .achievement-icon::after {
+    display: none;
+}
