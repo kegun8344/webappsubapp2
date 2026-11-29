@@ -15,6 +15,9 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
+/* Errors are sent as ProblemDetails JSON, the format the React apiClient already reads */
+builder.Services.AddProblemDetails();
+
 /* The same database setup as Subapp 1, but in its own file (see appsettings.json) */
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(
@@ -126,6 +129,18 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+/*
+ * Global error handling: an unexpected exception is logged and answered with a ProblemDetails 500
+ * instead of an empty response. In Development the developer exception page shows the details instead.
+ */
+if (!app.Environment.IsDevelopment())
+{
+    app.UseExceptionHandler();
+}
+
+/* Empty error responses (e.g. 404 for an unknown address) also get a ProblemDetails body */
+app.UseStatusCodePages();
 
 /*
  * Create or update the database from the migrations when the API starts.
