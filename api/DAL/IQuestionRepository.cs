@@ -12,10 +12,10 @@ namespace api.DAL
         /* One question with its quiz and answer options. Not tracked, for display only. */
         Task<Question?> GetWithQuizAndOptionsAsync(int id);
 
-        /* One question with its quiz and answer options that can be changed. Tracked. */
+        /* One question with its quiz and answer options that can be changed. */
         Task<Question?> GetForUpdateAsync(int id);
 
-        /* One question with its quiz, for deleting. Tracked. */
+        /* One question with its quiz, for deleting. */
         Task<Question?> GetForDeleteAsync(int id);
 
         Task<bool> AddAsync(Question question);

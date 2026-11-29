@@ -23,24 +23,33 @@ namespace api.Data
         /* Used to see if the demo data has already been added */
         private const string MarkerQuizTitle = "Razor Views and Tag Helpers";
 
-        /* The extra demo teachers (arne@teacher.no already exists) */
-        public static readonly string[] ExtraTeacherEmails =
+        /*
+         * The demo accounts. Everyone has an @studyquest.no address, and the
+         * passwords are shown in the README (they only exist in Development).
+         */
+        public const string AdminEmail = "admin@studyquest.no";
+
+        /* The teacher who owns the base quizzes from DbSeeder */
+        public const string MainTeacherEmail = "ingrid@studyquest.no";
+
+        public static readonly string[] TeacherEmails =
         {
-            "ingrid@teacher.no",
-            "magnus@teacher.no"
+            MainTeacherEmail,
+            "magnus@studyquest.no"
         };
 
-        /* The extra demo students (dilaj@student.no already exists) */
-        public static readonly string[] ExtraStudentEmails =
+        public static readonly string[] StudentEmails =
         {
-            "sofie@student.no",
-            "jonas@student.no",
-            "ida@student.no",
-            "mathias@student.no",
-            "nora@student.no",
-            "henrik@student.no",
-            "thea@student.no",
-            "oskar@student.no"
+            "sofie@studyquest.no",
+            "jonas@studyquest.no",
+            "ida@studyquest.no",
+            "mathias@studyquest.no",
+            "nora@studyquest.no",
+            "henrik@studyquest.no",
+            "thea@studyquest.no",
+            "oskar@studyquest.no",
+            "emma@studyquest.no",
+            "lars@studyquest.no"
         };
 
         private static readonly TimeZoneInfo NorwayTime = TimeZoneInfo.FindSystemTimeZoneById("Europe/Oslo");
@@ -68,15 +77,16 @@ namespace api.Data
 
         private static readonly StudentProfile[] Profiles =
         {
-            new("oskar@student.no",   0.45, 0.25, 0, 1, 2, 14, null),
-            new("henrik@student.no",  0.55, 0.35, 0, 1, 2, 17, null),
-            new("dilaj@student.no",   0.62, 0.45, 2, 1, 2, 10, null),
-            new("mathias@student.no", 0.66, 0.50, 0, 1, 3, 18, null),
-            new("thea@student.no",    0.72, 0.75, 0, 1, 3, 5,  null),
-            new("ida@student.no",     0.75, 0.60, 0, 1, 3, 20, "React Hooks Cheat Sheet"),
-            new("nora@student.no",    0.82, 0.60, 4, 1, 3, 20, "Identity Revision"),
-            new("jonas@student.no",   0.86, 0.80, 0, 1, 4, 21, "EF Core Exam Prep"),
-            new("sofie@student.no",   0.93, 0.90, 31, 3, 5, 35, "My MVC Cheat Sheet")
+            new("oskar@studyquest.no",   0.45, 0.25, 0, 1, 2, 14, null),
+            new("henrik@studyquest.no",  0.55, 0.35, 0, 1, 2, 17, null),
+            new("lars@studyquest.no",    0.58, 0.40, 0, 1, 2, 6,  null),
+            new("emma@studyquest.no",    0.62, 0.45, 2, 1, 2, 10, "Web API Quick Check"),
+            new("mathias@studyquest.no", 0.66, 0.50, 0, 1, 3, 18, null),
+            new("thea@studyquest.no",    0.72, 0.75, 0, 1, 3, 5,  null),
+            new("ida@studyquest.no",     0.75, 0.60, 0, 1, 3, 20, "React Hooks Cheat Sheet"),
+            new("nora@studyquest.no",    0.82, 0.60, 4, 1, 3, 20, "Identity Revision"),
+            new("jonas@studyquest.no",   0.86, 0.80, 0, 1, 4, 21, "EF Core Exam Prep"),
+            new("sofie@studyquest.no",   0.93, 0.90, 31, 3, 5, 35, "My MVC Cheat Sheet")
         };
 
         public static async Task SeedAsync(ApplicationDbContext context, TimeProvider clock)
@@ -93,10 +103,8 @@ namespace api.Data
 
             try
             {
-                var emails = ExtraTeacherEmails
-                    .Concat(ExtraStudentEmails)
-                    .Append("arne@teacher.no")
-                    .Append("dilaj@student.no")
+                var emails = TeacherEmails
+                    .Concat(StudentEmails)
                     .ToList();
 
                 var users = await context.Users
@@ -107,6 +115,7 @@ namespace api.Data
 
                 await AddQuizzesAsync(context, users, modules);
                 await SimulateActivityAsync(context, clock, users);
+                await BackdateUsersAsync(context, clock, users);
 
                 if (transaction != null)
                 {
@@ -137,9 +146,8 @@ namespace api.Data
                 ? id
                 : throw new InvalidOperationException($"Required module '{name}' was not found.");
 
-            var arne = UserId("arne@teacher.no");
-            var ingrid = UserId("ingrid@teacher.no");
-            var magnus = UserId("magnus@teacher.no");
+            var ingrid = UserId("ingrid@studyquest.no");
+            var magnus = UserId("magnus@studyquest.no");
 
             const string mvc = "ASP.NET MVC";
             const string ef = "Entity Framework Core";
@@ -161,7 +169,7 @@ namespace api.Data
                     Q("Which tag helper renders a partial view?", 1, "<include>", "<partial>", "<render>", "<insert>")),
 
                 Official("Routing and Model Binding", "How a URL reaches an action and how form data becomes C# objects.",
-                    "Medium", ModuleId(mvc), arne,
+                    "Medium", ModuleId(mvc), magnus,
                     Q("What is the default route pattern in a new MVC project?", 0, "{controller=Home}/{action=Index}/{id?}", "{action}/{controller}", "{controller}/{id}", "{area}/{view}"),
                     Q("What does the ? in {id?} mean?", 2, "The parameter is encrypted", "The parameter must be a number", "The parameter is optional", "The parameter is a string only"),
                     Q("Which attribute restricts an action to POST requests?", 1, "[PostOnly]", "[HttpPost]", "[Submit]", "[FormPost]"),
@@ -201,7 +209,7 @@ namespace api.Data
                     Q("Why must the server check permissions even if a button is hidden?", 0, "Users can send requests manually without using the button", "Hidden buttons slow the page", "Razor cannot hide elements", "Browsers ignore hidden elements")),
 
                 Official("Passwords, Cookies and Security Basics", "Hashing, lockout, CSRF, XSS and SQL injection.",
-                    "Easy", ModuleId(auth), arne,
+                    "Easy", ModuleId(auth), magnus,
                     Q("How does ASP.NET Core Identity store passwords?", 2, "As plain text", "Encrypted with a key anyone can read", "As a salted hash", "In the cookie"),
                     Q("What does account lockout protect against?", 1, "SQL injection", "Brute-force password guessing", "Cross-site scripting", "Slow queries"),
                     Q("Which attribute helps prevent CSRF on POST actions?", 3, "[Authorize]", "[HttpGet]", "[AllowAnonymous]", "[ValidateAntiForgeryToken]"),
@@ -225,7 +233,7 @@ namespace api.Data
                     Q("What does [FromBody] tell ASP.NET Core?", 2, "Read the value from the URL", "Read the value from a cookie", "Bind the parameter from the request body", "Skip binding")),
 
                 Official("React Basics", "Components, JSX, state and props.",
-                    "Easy", ModuleId(react), arne,
+                    "Easy", ModuleId(react), magnus,
                     Q("What is JSX?", 1, "A database language", "A syntax that looks like HTML inside JavaScript", "A CSS framework", "A server"),
                     Q("Which hook stores state in a function component?", 0, "useState", "useServer", "useStore", "useVariable"),
                     Q("How do you pass data from a parent to a child component?", 3, "Global variables only", "Cookies", "The database", "Props"),
@@ -241,7 +249,7 @@ namespace api.Data
                     Q("Why must a SPA never contain secrets such as database passwords?", 2, "JavaScript cannot store strings", "React forbids it", "Everything sent to the browser can be read by the user", "Secrets slow down rendering")),
 
                 Official("Exam Practice: Mixed Revision 1", "Mixed questions covering the whole course.",
-                    "Medium", ModuleId(exam), arne,
+                    "Medium", ModuleId(exam), magnus,
                     Q("Where should business rules such as 'a module with quizzes cannot be deleted' be enforced?", 2, "In the Razor view", "In the CSS", "On the server (controller or service)", "Only in the browser"),
                     Q("What is the purpose of a unit test?", 1, "Test the whole system through a browser", "Check one small piece of code in isolation", "Measure server load", "Check the design"),
                     Q("What is a negative test?", 0, "A test that checks invalid input or forbidden actions are handled correctly", "A test that fails on purpose", "A test without assertions", "A slow test"),
@@ -276,30 +284,90 @@ namespace api.Data
                     }
                 },
 
+                // ---- Another draft that is almost ready to publish ----
+                new Quiz
+                {
+                    Title = "Draft: Async and Await",
+                    Description = "Waiting for one more question before it is published.",
+                    Difficulty = "Hard",
+                    ModuleId = ModuleId(api),
+                    CreatedByUserId = magnus,
+                    IsPublic = false,
+                    AwardsPoints = true,
+                    Questions = new List<Question>
+                    {
+                        Q("What does await do in an async method?", 1, "Blocks the thread until the task is done", "Pauses the method without blocking the thread", "Starts a new thread", "Cancels the task"),
+                        Q("What should an async method normally return?", 3, "void", "int", "object", "Task or Task<T>"),
+                        Q("Why use ToListAsync instead of ToList in a controller?", 0, "The thread can serve other requests while the database works", "It returns more rows", "It sorts the list", "It skips the database")
+                    }
+                },
+
+                // ---- A new draft without questions, so Home shows "add questions" for it ----
+                new Quiz
+                {
+                    Title = "Draft: The Middleware Pipeline",
+                    Description = "How a request travels through UseRouting, UseAuthentication and UseAuthorization.",
+                    Difficulty = "Medium",
+                    ModuleId = ModuleId(mvc),
+                    CreatedByUserId = ingrid,
+                    IsPublic = false,
+                    AwardsPoints = true
+                },
+
                 // ---- Students' own practice quizzes (private, no points) ----
-                Practice("My MVC Cheat Sheet", "Quick facts I keep forgetting.", "Easy", ModuleId(mvc), UserId("sofie@student.no"),
+                Practice("My MVC Cheat Sheet", "Quick facts I keep forgetting.", "Easy", ModuleId(mvc), UserId("sofie@studyquest.no"),
                     Q("Which folder holds shared layouts?", 2, "wwwroot", "Models", "Views/Shared", "Data"),
                     Q("What does a controller action return to show a page?", 0, "IActionResult (for example View())", "A database", "A CSS file", "void only"),
                     Q("What does [Required] do?", 1, "Hides a field", "Makes a value mandatory in validation", "Adds an index", "Sets a default"),
                     Q("What does Program.cs do?", 3, "Stores data", "Contains the views", "Defines the CSS", "Configures services and the request pipeline")),
 
-                Practice("EF Core Exam Prep", "My own questions before the exam.", "Medium", ModuleId(ef), UserId("jonas@student.no"),
+                Practice("EF Core Exam Prep", "My own questions before the exam.", "Medium", ModuleId(ef), UserId("jonas@studyquest.no"),
                     Q("Which method adds a new entity to the context?", 1, "Remove()", "Add()", "Detach()", "Find()"),
                     Q("What does FirstOrDefaultAsync return if nothing matches?", 2, "An exception", "An empty list", "null", "Zero"),
                     Q("What does a foreign key do?", 0, "Links a row to a row in another table", "Encrypts a column", "Sorts rows", "Deletes a table"),
                     Q("What is a migration?", 3, "A user account", "A CSS file", "A test", "A versioned change to the database schema")),
 
-                Practice("Identity Revision", "Short revision of sign-in and roles.", "Easy", ModuleId(auth), UserId("nora@student.no"),
+                Practice("Identity Revision", "Short revision of sign-in and roles.", "Easy", ModuleId(auth), UserId("nora@studyquest.no"),
                     Q("Which class represents a user in Identity?", 0, "IdentityUser", "UserTable", "Account", "Login"),
                     Q("What is a role?", 2, "A password", "A table", "A group of permissions such as Teacher or Student", "A cookie"),
                     Q("Which service signs a user in?", 1, "RoleManager", "SignInManager", "DbContext", "ILogger"),
                     Q("Where is the login cookie stored?", 3, "On the server only", "In the database only", "In the HTML", "In the browser")),
 
-                Practice("React Hooks Cheat Sheet", "Hooks I need for the SPA.", "Easy", ModuleId(react), UserId("ida@student.no"),
+                Practice("React Hooks Cheat Sheet", "Hooks I need for the SPA.", "Easy", ModuleId(react), UserId("ida@studyquest.no"),
                     Q("Which hook runs code after a render?", 0, "useEffect", "useRender", "useAfter", "useLoad"),
                     Q("Can hooks be called inside loops?", 1, "Yes, always", "No, they must be called at the top level", "Only in classes", "Only with props"),
                     Q("What causes a component to render again?", 2, "Editing the CSS", "Restarting the server", "A change in state or props", "A change in the database"),
-                    Q("What does setCount(count + 1) do?", 3, "Reads the state", "Deletes the state", "Starts the server", "Updates the state and renders again"))
+                    Q("What does setCount(count + 1) do?", 3, "Reads the state", "Deletes the state", "Starts the server", "Updates the state and renders again")),
+
+                Practice("Web API Quick Check", "Things to remember for the API part.", "Easy", ModuleId(api), UserId("emma@studyquest.no"),
+                    Q("Which status code means everything went fine?", 0, "200", "301", "404", "500"),
+                    Q("Which attribute reads a value from the request body?", 2, "[FromQuery]", "[FromRoute]", "[FromBody]", "[FromHeader]"),
+                    Q("What does a DTO protect against?", 1, "Slow queries", "Sending fields the client should not see or change", "Missing migrations", "CSS errors")),
+
+                // ---- Memory cards (always private and for practice, so they give no points) ----
+                MemorySet("HTTP Status Codes", "Match each status code with its meaning.", "Easy", ModuleId(api), UserId("thea@studyquest.no"),
+                    "Find the pairs: status code and meaning.",
+                    ("200 OK", "The request worked"),
+                    ("201 Created", "A new resource was made"),
+                    ("400 Bad Request", "The input was not valid"),
+                    ("401 Unauthorized", "The user is not signed in"),
+                    ("403 Forbidden", "Signed in, but not allowed"),
+                    ("404 Not Found", "The resource does not exist")),
+
+                MemorySet("EF Core Words", "The EF Core terms I mix up.", "Medium", ModuleId(ef), UserId("mathias@studyquest.no"),
+                    "Find the pairs: term and explanation.",
+                    ("DbContext", "The session with the database"),
+                    ("DbSet", "A table you can query"),
+                    ("Migration", "A versioned change to the schema"),
+                    ("Navigation property", "A link to a related entity"),
+                    ("AsNoTracking", "Read-only query without change tracking")),
+
+                MemorySet("Razor Directives", "Practice set for the next lecture.", "Easy", ModuleId(mvc), magnus,
+                    "Find the pairs: directive and what it does.",
+                    ("@model", "The type of data the view receives"),
+                    ("@using", "Imports a namespace"),
+                    ("@inject", "Gets a service from dependency injection"),
+                    ("@section", "Content for a part of the layout"))
             };
 
             context.Quizzes.AddRange(quizzes);
@@ -356,7 +424,7 @@ namespace api.Data
             }
 
             /* A personal tag only its owner can see or use */
-            if (users.TryGetValue("sofie@student.no", out var sofie))
+            if (users.TryGetValue("sofie@studyquest.no", out var sofie))
             {
                 var personalTag = new Tag { Name = "Cheat sheet", Color = "warning", OwnerUserId = sofie.Id };
 
@@ -365,6 +433,28 @@ namespace api.Data
                     .FirstOrDefaultAsync(q => q.Title == "My MVC Cheat Sheet");
 
                 cheatSheet?.Tags.Add(personalTag);
+            }
+
+            await context.SaveChangesAsync();
+        }
+
+        /*
+         * Demo users get a sign-up date that fits their history, so "New users" on the admin
+         * Home page looks real: students from the day they started, teachers a month before that.
+         */
+        private static async Task BackdateUsersAsync(
+            ApplicationDbContext context,
+            TimeProvider clock,
+            Dictionary<string, ApplicationUser> users)
+        {
+            var nowUtc = clock.GetUtcNow().UtcDateTime;
+
+            foreach (var (email, user) in users)
+            {
+                var profile = Profiles.FirstOrDefault(p => p.Email == email);
+                var daysAgo = profile != null ? profile.StartDaysAgo + 1 : 40;
+
+                user.CreatedAt = nowUtc.AddDays(-daysAgo);
             }
 
             await context.SaveChangesAsync();
@@ -581,6 +671,35 @@ namespace api.Data
                 IsPublic = false,
                 AwardsPoints = false,
                 Questions = questions.ToList()
+            };
+        }
+
+        /* A memory card set: one memory question with term/description pairs (2-8 pairs) */
+        private static Quiz MemorySet(
+            string title, string description, string difficulty, int moduleId, string ownerId,
+            string instruction, params (string Term, string Description)[] pairs)
+        {
+            return new Quiz
+            {
+                Title = title,
+                Description = description,
+                Difficulty = difficulty,
+                ModuleId = moduleId,
+                CreatedByUserId = ownerId,
+                Type = QuizType.Memory,
+                IsPublic = false,
+                AwardsPoints = false,
+                Questions = new List<Question>
+                {
+                    new Question
+                    {
+                        Type = QuestionType.Memory,
+                        Text = instruction,
+                        MemoryPairs = pairs
+                            .Select(pair => new MemoryPair { Term = pair.Term, Description = pair.Description })
+                            .ToList()
+                    }
+                }
             };
         }
 

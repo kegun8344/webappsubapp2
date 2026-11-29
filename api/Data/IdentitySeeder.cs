@@ -39,32 +39,20 @@ namespace api.Data
                 return;
             }
 
-            // Create demo accounts used for development and examination.
+            // Create the demo accounts used for development and examination:
+            // one administrator, two teachers and ten students.
             await EnsureUserAsync(
                 userManager,
-                "dilaj@student.no",
-                "Student123!",
-                "Student");
-
-            await EnsureUserAsync(
-                userManager,
-                "arne@teacher.no",
-                "Teacher123!",
-                "Teacher");
-
-            await EnsureUserAsync(
-                userManager,
-                "admin@studyquest.no",
+                DemoDataSeeder.AdminEmail,
                 "Admin123!",
                 "Admin");
 
-            // More teachers and students, so the demo has a lively leaderboard.
-            foreach (var email in DemoDataSeeder.ExtraTeacherEmails)
+            foreach (var email in DemoDataSeeder.TeacherEmails)
             {
                 await EnsureUserAsync(userManager, email, "Teacher123!", "Teacher");
             }
 
-            foreach (var email in DemoDataSeeder.ExtraStudentEmails)
+            foreach (var email in DemoDataSeeder.StudentEmails)
             {
                 await EnsureUserAsync(userManager, email, "Student123!", "Student");
             }

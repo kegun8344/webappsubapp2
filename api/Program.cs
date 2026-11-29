@@ -156,7 +156,7 @@ using (var scope = app.Services.CreateScope())
     {
         var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
-        var demoTeacher = await userManager.FindByEmailAsync("arne@teacher.no")
+        var demoTeacher = await userManager.FindByEmailAsync(DemoDataSeeder.MainTeacherEmail)
             ?? throw new InvalidOperationException("The demo teacher could not be found after Identity seeding.");
 
         DbSeeder.Seed(context, demoTeacher.Id);

@@ -5,7 +5,6 @@ namespace api.Data
 {
     /*
      * Adds demonstration content to a new StudyQuest database.
-     *
      * The demo quizzes represent official learning material created
      * by the seeded teacher account. This gives users meaningful
      * content to test immediately after starting the application.

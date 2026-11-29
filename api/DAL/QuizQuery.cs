@@ -13,7 +13,7 @@ namespace api.DAL
      * combine with AND. The controllers and the repository keep the same simple signature.
      * SearchText: part of the title or description, not case-sensitive
      * Difficulty: Easy, Medium or Hard
-     * TagId:      only quizzes that have this tag
+     * TagId: only quizzes that have this tag
      */
     public record QuizQuery(
         string UserId,
