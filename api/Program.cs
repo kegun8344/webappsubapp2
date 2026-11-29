@@ -75,7 +75,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             },
 
             /*
-             * A token lives for up to 2 hours, so it is checked against the database on every request,
+             * A token lives for up to 2 hours (renewed while the user is active), so it is checked against the database on every request,
              * the same as the security stamp check in Subapp 1. A deleted user, or a user whose role
              * was changed or who was locked by an administrator (new security stamp), is logged out.
              */
@@ -86,7 +86,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 var stamp = context.Principal?.FindFirstValue(AuthTokenService.SecurityStampClaim);
 
                 var user = userId == null ? null : await userManager.FindByIdAsync(userId);
+                /*
+                * Sliding login, the same as the login cookie in Subapp 1: when less than half of the token's
+                * time is left, the user gets a new token in the cookie. An active user is never logged out
+                * in the middle of a quiz, while a user who has been away for 2 hours must log in again.
+                */
+                var halfLife = TimeSpan.FromMinutes(builder.Configuration.GetValue("Jwt:ExpiresInMinutes", 120) / 2.0);
 
+                if (user != null && !string.IsNullOrEmpty(stamp) && stamp == user.SecurityStamp
+                    && context.SecurityToken.ValidTo - DateTime.UtcNow < halfLife)
+                {
+                    var tokenService = context.HttpContext.RequestServices.GetRequiredService<IAuthTokenService>();
+                    await tokenService.SignInAsync(user, context.HttpContext);
+                }
+                
                 if (user == null || string.IsNullOrEmpty(stamp) || stamp != user.SecurityStamp)
                 {
                     context.Fail("The login is no longer valid.");
