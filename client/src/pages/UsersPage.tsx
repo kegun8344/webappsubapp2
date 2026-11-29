@@ -225,7 +225,7 @@ export default function UsersPage() {
             <form onSubmit={onSearch} className="mb-3" role="search" style={{ maxWidth: '24rem' }}>
                 <label htmlFor="user-search" className="visually-hidden">Search by email</label>
                 <div className="input-group">
-                    <span className="input-group-text bg-white"><i className="bi bi-search" aria-hidden="true"></i></span>
+                    <span className="input-group-text bg-body"><i className="bi bi-search" aria-hidden="true"></i></span>
                     <input
                         id="user-search"
                         type="search"

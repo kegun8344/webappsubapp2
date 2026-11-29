@@ -760,7 +760,7 @@ body>.container {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
 }
 
 .landing-title {
@@ -790,7 +790,7 @@ body>.container {
     height: 3rem;
     border-radius: 0.85rem;
     font-size: 1.35rem;
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
     background-color: var(--bs-primary-bg-subtle);
 }
 
@@ -809,7 +809,7 @@ body>.container {
 
 .home-action:hover .home-action-arrow,
 .home-action:focus-within .home-action-arrow {
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
     transform: translateX(3px);
 }
 
@@ -901,7 +901,7 @@ body>.container {
     height: 3rem;
     border-radius: 0.85rem;
     font-size: 1.4rem;
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
     background-color: var(--bs-primary-bg-subtle);
 }
 
@@ -995,7 +995,7 @@ html:not(.same-page) main > * {
 
 .info-btn:hover,
 .info-btn:focus-visible {
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
 }
 
 /* Explanation bubbles: white header and a bit more room, so they look like part of the cards */
@@ -1036,7 +1036,7 @@ html:not(.same-page) main > * {
     font-size: clamp(2.5rem, 6vw, 3.5rem);
     font-weight: 800;
     line-height: 1;
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
 }
 
 /* Avatar: a coloured circle with the first letter of the name. 8 colours, chosen from the name. */
@@ -1159,7 +1159,7 @@ html:not(.same-page) main > * {
     height: 3rem;
     border-radius: 0.85rem;
     font-size: 1.5rem;
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
     background-color: var(--bs-primary-bg-subtle);
 }
 
@@ -1235,7 +1235,7 @@ html:not(.same-page) main > * {
     height: 2.75rem;
     border-radius: 0.85rem;
     font-size: 1.35rem;
-    color: var(--module-color, var(--bs-primary));
+    color: var(--module-ink, var(--module-color, var(--sq-primary-text)));
     background-color: var(--module-soft, var(--bs-primary-bg-subtle));
 }
 
@@ -1297,7 +1297,7 @@ html:not(.same-page) main > * {
 
 .icon-option input:checked + span {
     border-color: var(--bs-primary);
-    color: var(--bs-primary);
+    color: var(--sq-primary-text);
     background-color: var(--bs-primary-bg-subtle);
     box-shadow: 0 0 0 0.15rem var(--bs-primary-bg-subtle);
 }
@@ -1344,6 +1344,7 @@ html:not(.same-page) main > * {
     --sq-nav-active-bg: rgb(230, 230, 230);
     --sq-streak-color: #9a4a00;
     --sq-streak-bg: #ffe8cc;
+    --sq-primary-text: var(--bs-primary);
 }
 
 /* Dark mode: Bootstrap switches its own colours, these follow it */
@@ -1365,11 +1366,50 @@ html:not(.same-page) main > * {
     --sq-nav-active-bg: var(--bs-secondary-bg);
     --sq-streak-color: #ffb46b;
     --sq-streak-bg: rgba(247, 103, 7, 0.2);
+
+    /* Bootstrap keeps #0d6efd for primary text in dark mode, which is too dark on the dark page */
+    --sq-primary-text: var(--bs-primary-text-emphasis);
 }
 
 /* The light pastel behind module icons becomes a dark tint of the module colour */
 [data-bs-theme="dark"] [class*="module-color-"] {
     --module-soft: color-mix(in srgb, var(--module-color) 25%, var(--bs-body-bg));
+    /* A lighter module colour for icons, so they stay readable on the dark tint */
+    --module-ink: color-mix(in srgb, var(--module-color) 55%, #fff);
+}
+
+/*
+ * Bootstrap keeps the light-mode colours (#6c757d, #0d6efd, #198754, #dc3545) for text-* and
+ * btn-outline-* in dark mode. On the dark background they are below 4.5:1 contrast,
+ * so dark mode uses Bootstrap's own lighter dark-mode text colours instead.
+ * The colour-vision settings still work, because they set the same variables.
+ */
+[data-bs-theme="dark"] .text-secondary {
+    color: var(--bs-secondary-color) !important;
+}
+
+[data-bs-theme="dark"] .text-primary {
+    color: var(--bs-primary-text-emphasis) !important;
+}
+
+[data-bs-theme="dark"] .text-success {
+    color: var(--bs-success-text-emphasis) !important;
+}
+
+[data-bs-theme="dark"] .text-danger {
+    color: var(--bs-danger-text-emphasis) !important;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-color: var(--bs-primary-text-emphasis);
+}
+
+[data-bs-theme="dark"] .btn-outline-secondary {
+    --bs-btn-color: var(--bs-secondary-color);
+}
+
+[data-bs-theme="dark"] .btn-outline-danger {
+    --bs-btn-color: var(--bs-danger-text-emphasis);
 }
 
 /*
